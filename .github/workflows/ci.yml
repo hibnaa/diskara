@@ -40,7 +40,6 @@ jobs:
         with:
           repository: hibnaa/Nativyra
           ref: ${{ steps.nativyra.outputs.rev }}
-          token: ${{ secrets.NATIVYRA_TOKEN || github.token }}
           path: Nativyra
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
@@ -60,6 +59,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: License texts
+        run: python tools/make_licenses.py --check
       - name: Size and dependency budget
         run: python tools/check_budget.py
       - if: runner.os == 'Windows'

@@ -2,6 +2,8 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Builds and tests the packages without creating a release.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -29,7 +31,6 @@ jobs:
         with:
           repository: hibnaa/Nativyra
           ref: ${{ steps.nativyra.outputs.rev }}
-          token: ${{ secrets.NATIVYRA_TOKEN || github.token }}
           path: Nativyra
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
@@ -49,6 +50,7 @@ jobs:
   # A person checks the draft before it becomes public.
   draft:
     needs: package
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

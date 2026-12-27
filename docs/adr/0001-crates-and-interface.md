@@ -8,4 +8,4 @@ Nativyra is the only user interface framework. It is developed together with Dis
 
 Missing controls are added to Nativyra when they are useful for any application. Drawn content, tables, menus, panels, scroll bars, key modifiers, drops and accessible values were added this way. Bugs found here are fixed there with a regression test.
 
-Consequence: building needs both repositories next to each other. While Nativyra is not public, CI needs a read token.
+Consequence: building needs both repositories next to each other.
