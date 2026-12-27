@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove private file names and paths before posting. Report security problems as described in SECURITY.md instead.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Open …
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Diskara version or commit
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, file system and drive type
+      placeholder: Windows 11 24H2, NTFS, NVMe
+    validations: { required: true }
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Rendering
+      options: [CPU, GPU, I do not know]

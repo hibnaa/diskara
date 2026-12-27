@@ -1,0 +1,95 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: diskara
+    shell: bash
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      # Nativyra is a path dependency next to this repository.
+      - uses: actions/checkout@v4
+        with:
+          path: diskara
+      - id: nativyra
+        run: echo "rev=$(cat nativyra.rev)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: hibnaa/Nativyra
+          ref: ${{ steps.nativyra.outputs.rev }}
+          token: ${{ secrets.NATIVYRA_TOKEN || github.token }}
+          path: Nativyra
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: diskara
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev fonts-dejavu-core
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked -p diskara --no-default-features -- -D warnings
+      - run: cargo test --locked --workspace
+      - name: Release build with timings
+        run: cargo build --locked --release -p diskara --timings
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Size and dependency budget
+        run: python tools/check_budget.py
+      - if: runner.os == 'Windows'
+        name: Application test
+        run: |
+          pip install pywinauto==0.6.9 Pillow
+          python tests/windows_app.py --cpu --shots "$RUNNER_TEMP"
+      - if: runner.os == 'Windows'
+        name: ARM64 type check
+        run: |
+          rustup target add aarch64-pc-windows-msvc
+          cargo check --locked -p diskara --target aarch64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics-${{ matrix.os }}
+          path: |
+            diskara/target/cargo-timings/cargo-timing.html
+            ${{ runner.temp }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  audit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: diskara
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit

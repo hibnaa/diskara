@@ -1,0 +1,61 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: diskara
+    shell: bash
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64 }
+          - { os: ubuntu-22.04, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: diskara
+      - id: nativyra
+        run: echo "rev=$(cat nativyra.rev)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: hibnaa/Nativyra
+          ref: ${{ steps.nativyra.outputs.rev }}
+          token: ${{ secrets.NATIVYRA_TOKEN || github.token }}
+          path: Nativyra
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev fonts-dejavu-core
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release -p diskara
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/package.py ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: diskara/dist/*
+
+  # A person checks the draft before it becomes public.
+  draft:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: diskara
+          merge-multiple: true
+      - run: sha256sum diskara-*.zip > SHA256SUMS && cat SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --repo "$GITHUB_REPOSITORY" --title "Diskara $GITHUB_REF_NAME" --notes "See CHANGELOG.md." diskara-*.zip SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
