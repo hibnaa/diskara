@@ -19,6 +19,8 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 ## Open
 
 - Not tested: drag and drop with a real pointer, Windows 10, ARM64, rotational disks, battery mode, removal of a disk in use, screen readers beyond UI Automation, scaling other than 100 %.
+- `zbus` is Nativyra's patched copy (`[patch.crates-io]` in `Cargo.toml`, reason in `../Nativyra/third_party/README.md`). Dependency audits skip local copies, so the weekly audit job checks 5.19.0 a second time as if it came from the registry. Remove the patch, that step and this line when accesskit uses zbus 6.9 or newer.
+- The D-Bus fix is tested in Nativyra only. Saving at the end of a Windows session was tested with posted messages. Not tested: the high contrast setting of Windows with the real window, and text enlargement of Windows, which Diskara ignores.
 - No package was started on a freshly installed Windows. Only its imports are checked.
 - Release packages are not signed.
 - A content search paused inside a large file keeps its governor slot until it continues, which holds up other work when the capacity is one.
@@ -31,5 +33,6 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 - `NoDefaultCurrentDirectoryInExePath` breaks relative program paths, so tests resolve them.
 - A system dialog needs the main window as owner, otherwise it can open behind it.
 - Test machines and CI runners have the Visual C++ runtime, so a missing one goes unnoticed there. `.cargo/config.toml` links it statically and `tools/check_imports.py` checks the result.
+- Window tests need a pointer that does not disturb them. Windows adds "the pointer left" after posted messages, and a program in full screen takes the focus. `tests/drive.py` posts the messages of a click together for the first reason.
 - Local builds contain source paths with the user name in panic messages. Publish only packages built in CI.
 - Everything in `%LOCALAPPDATA%` is redirected for programs started from a packaged app. Use `--data` for tests.

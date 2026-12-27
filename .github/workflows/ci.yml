@@ -100,3 +100,12 @@ jobs:
         with:
           tool: cargo-audit
       - run: cargo audit
+      # Advisories are only matched against packages of the registry, not against
+      # Nativyra's copy of zbus. Look for others than the one it fixes. If this finds
+      # no copy, the patch in Cargo.toml is no longer needed.
+      - name: Audit the patched zbus
+        run: |
+          grep -A1 '^name = "zbus"$' Cargo.lock | grep -q '^version = "5.19.0"$'
+          sed '/^name = "zbus"$/,/^$/ s#^version = .*#&\nsource = "registry+https://github.com/rust-lang/crates.io-index"#' Cargo.lock > "$RUNNER_TEMP/Cargo.lock"
+          diff Cargo.lock "$RUNNER_TEMP/Cargo.lock" | grep -c '^> source' | grep -qx 1
+          cargo audit --file "$RUNNER_TEMP/Cargo.lock" --ignore RUSTSEC-2026-0724
