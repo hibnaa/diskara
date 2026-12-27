@@ -14,7 +14,7 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 | Linux x64 | Engine and platform tests (musl build, run in WSL). The window was never built or started |
 | Fast scan as administrator | Parser and pipe tested. Never run on a real volume, because that needs a consent prompt |
 | Export | Report writing is unit-tested. The dialog part of `windows_app.py` skips when another program replaces the Windows folder dialog, as on the development machine |
-| CI | Not run yet, see below |
+| CI | Stops at the checkout of the private Nativyra repository, see below. No build or test has run there |
 
 ## Open
 
