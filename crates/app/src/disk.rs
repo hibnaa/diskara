@@ -919,3 +919,49 @@ fn write_report(a: &Analysis, folder: &Path, format: Format, files: bool) -> io:
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use diskara_engine::{
+        catalog::scan_folder,
+        governor::{Governor, Job, Limits},
+        index::ROOT,
+    };
+
+    #[test]
+    fn reports_never_replace_files_and_reject_a_rebuilt_index() {
+        let base = std::env::temp_dir().join(format!("diskara-report-{}", std::process::id()));
+        let (tree, out) = (base.join("tree"), base.join("out"));
+        std::fs::create_dir_all(&tree).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        std::fs::write(tree.join("ğ.txt"), "12345").unwrap();
+        let governor = Governor::new(Limits::default());
+        let rules = Exclusions::default();
+        let (store, _) = scan_folder(&tree, None, &governor, &rules, &Job::new());
+        let usage = Usage::new(&store.index(), ROOT, None);
+        let mut a = Analysis {
+            epoch: store.epoch(),
+            store,
+            usage,
+            folders: Vec::new(),
+            seconds: 0.,
+        };
+        let mut paths = Vec::new();
+        for _ in 0..3 {
+            paths.push(write_report(&a, &out, Format::Csv, true).unwrap());
+        }
+        paths.sort();
+        paths.dedup();
+        assert_eq!(paths.len(), 3);
+        let text = std::fs::read_to_string(&paths[0]).unwrap();
+        assert!(
+            text.lines().count() == 3 && text.contains("ğ.txt"),
+            "{text}"
+        );
+        a.epoch += 1;
+        assert!(write_report(&a, &out, Format::Json, true).is_err());
+        assert_eq!(std::fs::read_dir(&out).unwrap().count(), 3);
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+}

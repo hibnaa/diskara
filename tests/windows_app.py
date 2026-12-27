@@ -2,6 +2,8 @@
 
 Usage: python tests/windows_app.py [BINARY] [--shots DIR] [--gpu]
 Uses its own data directory and indexes no disk."""
+import csv
+import json
 import os
 import sys
 from pathlib import Path
@@ -124,6 +126,20 @@ def check(binary, shots, *extra):
             w.wait(lambda s: s.startswith("movie.mp4"), "expanded", kind="ListItem")
             w.key("left")
             w.key("left")
+            exported = True
+            for kind in ("CSV", "JSON"):
+                w.press("Export")
+                w.click(w.wait_for(kind, "MenuItem", ending="all files"))
+                exported &= w.choose_folder(base)
+                if exported:
+                    w.wait(lambda s: s.startswith("Saved: ") and s.endswith(kind.lower()), "report")
+            if exported:
+                rows = list(csv.DictReader(next(base.glob("*.csv")).open(encoding="utf-8-sig")))
+                # The scanned folder, its folders and all files.
+                assert len(rows) == 316, len(rows)
+                assert json.loads(next(base.glob("*.json")).read_text(encoding="utf8"))
+            else:
+                print("SKIPPED: export through the dialog of Windows")
             w.go("Largest files")
             w.wait(lambda s: s.startswith("movie.mp4"), "largest file", kind="ListItem")
             w.go("Largest folders")

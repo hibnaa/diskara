@@ -64,6 +64,33 @@ class Window:
                     return control
         raise AssertionError(f"no {kind} {name} in {self.texts(kind)}")
 
+    def wait_for(self, name, kind, ending=""):
+        text = self.wait(lambda s: s.startswith(name) and s.endswith(ending), name, kind=kind)
+        return self.button(text, kind)
+
+    def choose_folder(self, path):
+        """Answer the folder dialog. Returns False after canceling one that is not
+        the dialog of Windows, because other programs can replace it."""
+        end = monotonic() + 15
+        while (handle := win32gui.GetWindow(self.handle, 6)) in (0, self.handle):  # GW_ENABLEDPOPUP
+            assert monotonic() < end, "no dialog owned by the window"
+            sleep(0.05)
+        assert not win32gui.IsWindowEnabled(self.handle), "the dialog is not modal"
+        if standard := win32gui.GetClassName(handle) == "#32770":
+            dialog = Application(backend="uia").connect(handle=handle).window(handle=handle)
+            dialog.wait("ready", timeout=15)
+            field = dialog.child_window(auto_id="1152", control_type="Edit")
+            field.iface_value.SetValue(str(path))
+            dialog.child_window(auto_id="1", control_type="Button").invoke()
+        else:
+            print("Folder dialog replaced by", win32gui.GetClassName(handle))
+            sleep(1)
+            win32gui.PostMessage(handle, win32con.WM_CLOSE, 0, 0)
+        while not win32gui.IsWindowEnabled(self.handle):
+            assert monotonic() < end + 15, "the window stays disabled"
+            sleep(0.05)
+        return standard
+
     def press(self, name, kind="Button"):
         control = self.button(name, kind)
         control.toggle() if kind == "CheckBox" else control.invoke()
