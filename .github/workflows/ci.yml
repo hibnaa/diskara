@@ -31,12 +31,12 @@ jobs:
     timeout-minutes: 45
     steps:
       # Nativyra is a path dependency next to this repository.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: diskara
       - id: nativyra
         run: echo "rev=$(cat nativyra.rev)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: hibnaa/Nativyra
           ref: ${{ steps.nativyra.outputs.rev }}
@@ -86,7 +86,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: diskara
       - uses: taiki-e/install-action@v2

@@ -20,12 +20,12 @@ jobs:
           - { os: ubuntu-22.04, name: linux-x64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: diskara
       - id: nativyra
         run: echo "rev=$(cat nativyra.rev)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: hibnaa/Nativyra
           ref: ${{ steps.nativyra.outputs.rev }}
