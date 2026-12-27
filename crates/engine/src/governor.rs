@@ -83,6 +83,12 @@ impl Drop for Slot<'_> {
 
 impl Governor {
     pub fn new(limits: Limits) -> Self {
+        let processors = std::thread::available_parallelism().map_or(1, usize::from);
+        Self::with_processors(limits, processors)
+    }
+    /// The CPU share applies to this number of processors. With one, the
+    /// capacity is always one.
+    pub fn with_processors(limits: Limits, processors: usize) -> Self {
         Self {
             limits: Mutex::new(limits),
             active: Mutex::new(0),
@@ -96,7 +102,7 @@ impl Governor {
                 conditions: Conditions::default(),
                 at: None,
             }),
-            processors: std::thread::available_parallelism().map_or(1, usize::from),
+            processors,
         }
     }
     pub fn limits(&self) -> Limits {

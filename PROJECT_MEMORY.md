@@ -20,9 +20,11 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 
 - Not tested: drag and drop with a real pointer, Windows 10, ARM64, rotational disks, battery mode, removal of a disk in use, screen readers beyond UI Automation, scaling other than 100 %.
 - Release packages are not signed.
+- A content search paused inside a large file keeps its governor slot until it continues, which holds up other work when the capacity is one.
 
 ## Lessons
 
+- Never call `scan` or wait for other workers while holding a governor slot. With one slot this is a deadlock.
 - The unprivileged USN journal returns no names. Hence folders are listed again (ADR 0003).
 - cosmic-text ignores the alpha of text colors for glyph masks. Nativyra applies it itself.
 - `NoDefaultCurrentDirectoryInExePath` breaks relative program paths, so tests resolve them.

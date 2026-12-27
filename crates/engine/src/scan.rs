@@ -255,7 +255,6 @@ impl Context<'_> {
                 if !self.job.proceed() {
                     return changes;
                 }
-                let _slot = self.governor.enter(self.priority);
                 changes += self.refresh_chunk(chunk, &mut again);
             }
             pending = again;
@@ -266,6 +265,7 @@ impl Context<'_> {
         changes
     }
     fn refresh_chunk(&self, dirs: &[Id], again: &mut Vec<Id>) -> u64 {
+        let slot = self.governor.enter(self.priority);
         let mut moved = Vec::new();
         let paths: Vec<_> = {
             let x = read(self.index);
@@ -382,6 +382,9 @@ impl Context<'_> {
                 x.remove_orphans();
             }
         }
+        // The workers of the scan enter on their own. Waiting for them with a
+        // slot in hand would never end when it is the only one.
+        drop(slot);
         if !fresh.is_empty() {
             changes += self.scan(fresh).entries;
         }

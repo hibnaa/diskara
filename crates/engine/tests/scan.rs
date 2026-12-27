@@ -1,6 +1,6 @@
 //! Scanner behavior on synthetic trees with injected failures.
 use diskara_engine::{
-    governor::{Governor, Job, Priority},
+    governor::{Governor, Job, Limits, Priority},
     index::{Full, Index, ROOT},
     platform::{Entry, FileSystem, flags},
     scan::{Context, Exclusions, Report},
@@ -210,6 +210,29 @@ fn refresh_tracks_every_kind_of_change() {
 }
 
 /// Random operations, always refreshing only the touched directories.
+#[test]
+fn refresh_scans_new_folders_with_a_single_slot() {
+    let h = Harness {
+        governor: Governor::with_processors(Limits::default(), 1),
+        ..Harness::new()
+    };
+    assert_eq!(h.governor.capacity(), 1);
+    let (done, result) = std::sync::mpsc::channel();
+    // A deadlock must fail the test instead of blocking the test run.
+    std::thread::spawn(move || {
+        h.scan();
+        h.fs.add("new", None);
+        h.fs.add("new/deep", None);
+        h.fs.add("new/deep/file.txt", Some(1));
+        let changes = h.refresh(&[""]);
+        h.assert_synced();
+        done.send(changes)
+    });
+    let changes = result
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("refresh waits for its own slot");
+    assert_eq!(changes, 3);
+}
 #[test]
 fn random_churn_converges() {
     let h = Harness::new();
