@@ -1,4 +1,18 @@
 [package]
-name="diskara"
-version.workspace=true
-edition.workspace=true
+name = "diskara"
+description = "Fast file search, content search and disk usage analysis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["gpu"]
+# Hardware rendering. Without it the window is always drawn on the CPU.
+gpu = ["nativyra/gpu"]
+
+[dependencies]
+diskara-engine.workspace = true
+diskara-platform.workspace = true
+nativyra = { path = "../../../Nativyra/crates/desktop", default-features = false }
