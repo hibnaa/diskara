@@ -1,0 +1,4 @@
+[package]
+name="diskara"
+version.workspace=true
+edition.workspace=true

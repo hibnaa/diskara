@@ -1,0 +1,7 @@
+/target
+/tools/*/target
+/dist
+*.pdb
+*.dkx
+*.dkx.tmp
+__pycache__/

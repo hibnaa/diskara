@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["tools"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+repository = "https://github.com/hibnaa/diskara"
+
+[workspace.dependencies]
+diskara-platform = { path = "crates/platform" }
+diskara-engine = { path = "crates/engine" }
+memchr = "2.7"
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+debug = "line-tables-only"
+split-debuginfo = "packed"
