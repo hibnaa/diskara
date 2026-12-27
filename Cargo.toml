@@ -18,6 +18,41 @@ memchr = "2.7"
 [profile.dev]
 debug = 1
 
+# Chosen by measurement, see docs/benchmarks. Size matters most, except in
+# scanning, searching and drawing.
 [profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
 debug = "line-tables-only"
 split-debuginfo = "packed"
+
+[profile.release.package.diskara-engine]
+opt-level = 3
+
+[profile.release.package.diskara-platform]
+opt-level = 3
+
+[profile.release.package.memchr]
+opt-level = 3
+
+[profile.release.package.aho-corasick]
+opt-level = 3
+
+[profile.release.package.regex-automata]
+opt-level = 3
+
+[profile.release.package.nativyra-render]
+opt-level = 3
+
+[profile.release.package.tiny-skia]
+opt-level = 3
+
+[profile.release.package.tiny-skia-path]
+opt-level = 3
+
+[profile.release.package.swash]
+opt-level = 3
+
+[profile.release.package.zeno]
+opt-level = 3
