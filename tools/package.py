@@ -15,6 +15,6 @@ with zipfile.ZipFile(dist / f"{name}.zip", "w", zipfile.ZIP_DEFLATED, compressle
     info.external_attr = 0o755 << 16
     info.compress_type = zipfile.ZIP_DEFLATED
     z.writestr(info, (root / "target/release" / binary).read_bytes())
-    for file in ("LICENSE", "README.md", "CHANGELOG.md"):
+    for file in ("LICENSE", "THIRD-PARTY-LICENSES.txt", "README.md", "CHANGELOG.md"):
         z.write(root / file, f"{name}/{file}")
 print(dist / f"{name}.zip")
