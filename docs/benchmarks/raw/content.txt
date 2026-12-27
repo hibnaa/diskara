@@ -1,0 +1,19 @@
+scan 1.35s, 97559 entries
+cpu 50% gitignore true run 0: 45.145 s, 1667 MB, 37 MB/s, 77834 files, 317 lines, 251 binary, 0 failed, peak 24 MiB
+cpu 50% gitignore true run 1: 1.786 s, 1667 MB, 933 MB/s, 77834 files, 317 lines, 251 binary, 0 failed, peak 24 MiB
+cpu 50% gitignore false run 0: 1.935 s, 1670 MB, 863 MB/s, 78169 files, 317 lines, 251 binary, 0 failed, peak 24 MiB
+cpu 50% gitignore false run 1: 1.736 s, 1670 MB, 962 MB/s, 78169 files, 317 lines, 251 binary, 0 failed, peak 24 MiB
+usage 16.7ms, 190 types
+scan 444.19ms, 97559 entries
+cpu 100% gitignore true run 0: 1.343 s, 1667 MB, 1241 MB/s, 77834 files, 317 lines, 251 binary, 0 failed, peak 32 MiB
+cpu 100% gitignore true run 1: 1.434 s, 1667 MB, 1162 MB/s, 77834 files, 317 lines, 251 binary, 0 failed, peak 32 MiB
+cpu 100% gitignore false run 0: 1.480 s, 1670 MB, 1128 MB/s, 78169 files, 317 lines, 251 binary, 0 failed, peak 32 MiB
+cpu 100% gitignore false run 1: 1.595 s, 1670 MB, 1047 MB/s, 78169 files, 317 lines, 251 binary, 0 failed, peak 32 MiB
+usage 18.9ms, 190 types
+rg -j6 --hidden -i: 11686 ms, 317 lines
+rg -j6 --hidden -i: 5429 ms, 317 lines
+rg -j6 --hidden -i: 5033 ms, 317 lines
+rg -j12 --hidden -i: 3744 ms, 317 lines
+rg -j12 --hidden -i: 4196 ms, 317 lines
+rg -j12 --hidden -i: 4253 ms, 317 lines
+rg -j6 --hidden --no-ignore -i: 4537 ms, 317 lines

@@ -346,7 +346,7 @@ impl Run {
     }
     fn context<'a>(&'a self, index: &'a RwLock<Index>, job: &'a Job, user: bool) -> Context<'a> {
         // More than half of the processors made directory reads slower in
-        // measurements on NVMe, see docs/benchmarks.
+        // measurements on NVMe with 12 threads.
         let half = std::thread::available_parallelism().map_or(1, |n| n.get().div_ceil(2));
         let workers = self.governor.workers(self.store.volume.medium).min(half);
         Context {

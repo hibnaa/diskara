@@ -1,0 +1,25 @@
+medium Some(Nvme), 6 workers
+scan 76.52s Report { entries: 3489496, directories: 494253, denied: 550, full: None, cancelled: false }
+seal 29ms, 224.9 MiB, 67.6 bytes per entry, resident 233.8 MiB peak 268.3 MiB
+save 304ms 222.9 MiB
+load 170ms
+everything   1 thr  hits  3489496  p50 23.73ms   p95 34.73ms   p99 40.12ms    sort 788.53ms 
+everything   6 thr  hits  3489496  p50 11.67ms   p95 12.99ms   p99 13.68ms    sort 372.39ms 
+one letter   1 thr  hits  2502609  p50 94.28ms   p95 102.77ms  p99 102.77ms   sort 486.34ms 
+one letter   6 thr  hits  2502609  p50 29.08ms   p95 31.35ms   p99 31.37ms    sort 303.77ms 
+common       1 thr  hits     7945  p50 6.22ms    p95 6.91ms    p99 7.49ms     sort 1.91ms   
+common       6 thr  hits     7945  p50 2.65ms    p95 3.00ms    p99 3.19ms     sort 1.88ms   
+rare         1 thr  hits      176  p50 4.69ms    p95 6.29ms    p99 11.24ms    sort 88.10µs  
+rare         6 thr  hits      176  p50 2.89ms    p95 3.55ms    p99 3.93ms     sort 32.90µs  
+absent       1 thr  hits        0  p50 4.12ms    p95 4.46ms    p99 4.79ms     sort 1.00µs   
+absent       6 thr  hits        0  p50 3.30ms    p95 5.08ms    p99 7.08ms     sort 1.40µs   
+extension    1 thr  hits    78083  p50 10.88ms   p95 15.79ms   p99 19.26ms    sort 12.41ms  
+extension    6 thr  hits    78083  p50 3.73ms    p95 4.54ms    p99 4.81ms     sort 6.52ms   
+wildcard     1 thr  hits     6006  p50 15.21ms   p95 23.80ms   p99 30.36ms    sort 869.50µs 
+wildcard     6 thr  hits     6006  p50 5.57ms    p95 6.44ms    p99 7.38ms     sort 834.70µs 
+regex        1 thr  hits    24605  p50 382.73ms  p95 408.88ms  p99 408.88ms   sort 2.60ms   
+regex        6 thr  hits    24605  p50 108.52ms  p95 146.05ms  p99 146.05ms   sort 2.11ms   
+size filter  1 thr  hits     1214  p50 19.04ms   p95 19.51ms   p99 20.08ms    sort 152.50µs 
+size filter  6 thr  hits     1214  p50 4.09ms    p95 5.56ms    p99 6.53ms     sort 145.00µs 
+path         1 thr  hits     8298  p50 147.39ms  p95 149.35ms  p99 149.35ms   sort 779.30µs 
+path         6 thr  hits     8298  p50 66.72ms   p95 69.67ms   p99 69.67ms    sort 923.10µs 

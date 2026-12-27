@@ -1,0 +1,10 @@
+$ diskara-bench sqlite 1000000
+sqlite insert 961.94ms
+table 47.9 MiB
+instr main           81207 hits  p50   62.485  p95   74.490  p99   74.490 ms  n=13
+instr absent             0 hits  p50   55.800  p95   60.631  p99   60.631 ms  n=15
+trigram index 2.43s, +32.0 MiB
+trigram main         81207 hits  p50   60.915  p95   75.193  p99   75.193 ms  n=13
+trigram photo_backup777         3 hits  p50    5.042  p95    5.210  p99    6.542 ms  n=157
+trigram zzqqxx           0 hits  p50    0.037  p95    0.041  p99    0.051 ms  n=200
+resident 201.6 MiB

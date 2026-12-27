@@ -1,0 +1,14 @@
+$ python tests/perf_app.py --cpu --data DIR     (empty DIR)
+window after 0.24 s (includes up to 0.1 s of polling)
+index ready after 16.95 s: C: 3,489,065 entries
+idle 10 s: 0.16 % of one core, resident 254 MiB, private 303 MiB, peak 351 MiB, read 0.00 MiB, written 0.00 MiB
+
+$ python tests/perf_app.py --cpu --data DIR     (second start)
+window after 0.20 s
+index ready after 0.25 s
+idle 15 s: 0.21 % of one core, resident 250 MiB, private 299 MiB, peak 347 MiB, read 0.00 MiB, written 0.00 MiB
+
+$ python tests/perf_app.py --gpu --data DIR
+window after 0.84 s
+index ready after 0.89 s
+idle 15 s: 0.42 % of one core, resident 359 MiB, private 442 MiB, peak 456 MiB, read 0.00 MiB, written 0.00 MiB

@@ -1,0 +1,33 @@
+[package]
+name = "diskara-bench"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+diskara-engine = { path = "../../crates/engine" }
+# Only for the storage comparison in docs/adr/0002. Never part of the app.
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[workspace]
+
+# Same as the application.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+
+[profile.release.package.diskara-engine]
+opt-level = 3
+
+[profile.release.package.diskara-platform]
+opt-level = 3
+
+[profile.release.package.memchr]
+opt-level = 3
+
+[profile.release.package.aho-corasick]
+opt-level = 3
+
+[profile.release.package.regex-automata]
+opt-level = 3

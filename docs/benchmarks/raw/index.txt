@@ -1,0 +1,39 @@
+$ diskara-bench index 100000
+100000 entries built in 33.45ms, 5.4 MiB, 56.3 B/entry, peak 14.1 MiB
+save 8ms 5.3 MiB, load 7ms
+main                  8101 hits  p50    0.357  p95    0.462  p99    0.547 ms  n=200
+photo_backup777          0 hits  p50    0.319  p95    0.398  p99    0.431 ms  n=200
+zzqqxx                   0 hits  p50    0.317  p95    0.364  p99    0.446 ms  n=200
+ext:pdf               7568 hits  p50    0.338  p95    0.399  p99    0.452 ms  n=200
+*test*.js              628 hits  p50    0.433  p95    0.518  p99    0.581 ms  n=200
+e                    82631 hits  p50    0.844  p95    1.131  p99    1.239 ms  n=200
+sort 8101 by name 1.2ms
+usage analysis 13ms, 12 types
+resident 11.2 MiB
+
+$ diskara-bench index 1000000
+1000000 entries built in 339.69ms, 53.7 MiB, 56.3 B/entry, peak 71.5 MiB
+save 57ms 53.3 MiB, load 30ms
+main                 81207 hits  p50    1.186  p95    1.558  p99    1.608 ms  n=200
+photo_backup777          3 hits  p50    0.367  p95    0.434  p99    0.493 ms  n=200
+zzqqxx                   0 hits  p50    0.350  p95    0.466  p99    0.550 ms  n=200
+ext:pdf              74942 hits  p50    1.046  p95    1.385  p99    1.455 ms  n=200
+*test*.js             5967 hits  p50    1.833  p95    2.368  p99    2.528 ms  n=200
+e                   826910 hits  p50    6.284  p95    7.930  p99    8.350 ms  n=124
+sort 81207 by name 11.6ms
+usage analysis 128ms, 12 types
+resident 69.3 MiB
+
+$ diskara-bench index 10000000
+10000000 entries built in 3.45s, 537.0 MiB, 56.3 B/entry, peak 621.7 MiB
+save 595ms 533.2 MiB, load 264ms
+main                815153 hits  p50   12.006  p95   17.253  p99   19.571 ms  n=65
+photo_backup777         16 hits  p50    4.559  p95    5.002  p99    5.200 ms  n=174
+zzqqxx                   0 hits  p50    4.541  p95    4.969  p99    5.229 ms  n=175
+ext:pdf             749862 hits  p50   10.201  p95   10.558  p99   10.862 ms  n=80
+*test*.js            61007 hits  p50   21.726  p95   22.258  p99   22.492 ms  n=37
+e                  8264888 hits  p50   83.405  p95   85.983  p99   85.983 ms  n=10
+sort 815153 by name 502.2ms
+usage analysis 1s, 12 types
+resident 620.8 MiB
+
