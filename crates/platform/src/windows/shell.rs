@@ -1,7 +1,16 @@
 use super::*;
-use windows_sys::Win32::{
-    System::{Com::CoTaskMemFree, Ole::*},
-    UI::{Shell::*, WindowsAndMessaging::SW_SHOWNORMAL},
+use std::{ffi::OsString, os::windows::ffi::OsStringExt};
+use windows_sys::{
+    Win32::{
+        Foundation::{HWND, LPARAM},
+        System::{
+            Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree},
+            Ole::*,
+            Threading::GetCurrentProcessId,
+        },
+        UI::{Shell::*, WindowsAndMessaging::*},
+    },
+    core::{BOOL, GUID},
 };
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -67,24 +76,92 @@ pub fn open(path: &Path) -> io::Result<()> {
         }
     })?
 }
+type This = *mut c_void;
+/// Start of the IFileDialog method table. windows-sys has no COM interfaces.
+#[repr(C)]
+struct DialogMethods {
+    query: usize,
+    retain: usize,
+    release: unsafe extern "system" fn(This) -> u32,
+    show: unsafe extern "system" fn(This, HWND) -> i32,
+    file_types: [usize; 5],
+    set_options: unsafe extern "system" fn(This, u32) -> i32,
+    get_options: unsafe extern "system" fn(This, *mut u32) -> i32,
+    folders_and_names: [usize; 6],
+    set_title: unsafe extern "system" fn(This, *const u16) -> i32,
+    labels: [usize; 2],
+    result: unsafe extern "system" fn(This, *mut This) -> i32,
+}
+/// Start of the IShellItem method table.
+#[repr(C)]
+struct ItemMethods {
+    query: usize,
+    retain: usize,
+    release: unsafe extern "system" fn(This) -> u32,
+    bind_and_parent: [usize; 2],
+    name: unsafe extern "system" fn(This, i32, *mut *mut u16) -> i32,
+}
+const IFILE_OPEN_DIALOG: GUID = GUID::from_u128(0xd57c7288_d4ad_4768_be02_9d969532d960);
+
+/// The visible titled window of this process, which a dialog must stay above.
+fn main_window() -> HWND {
+    unsafe extern "system" fn check(window: HWND, found: LPARAM) -> BOOL {
+        // SAFETY: `found` points to the live variable of the caller.
+        unsafe {
+            let mut process = 0;
+            GetWindowThreadProcessId(window, &mut process);
+            let ours = process == GetCurrentProcessId()
+                && IsWindowVisible(window) != 0
+                && GetWindow(window, GW_OWNER).is_null()
+                && GetWindowTextLengthW(window) > 0;
+            if ours {
+                *(found as *mut HWND) = window;
+            }
+            BOOL::from(!ours)
+        }
+    }
+    let mut found: HWND = null_mut();
+    // SAFETY: the callback only runs during the call.
+    unsafe { EnumWindows(Some(check), &raw mut found as LPARAM) };
+    found
+}
 pub fn pick_folder(title: &str) -> Option<PathBuf> {
     let title = wide(title);
     with_ole(move || {
-        // SAFETY: zero is valid for the optional members. The returned item
-        // list is freed after its path has been copied.
+        let mut dialog: This = null_mut();
+        // SAFETY: the method tables match the documented interfaces. Both
+        // objects are released once and the name is freed after copying.
         unsafe {
-            let mut info: BROWSEINFOW = std::mem::zeroed();
-            info.lpszTitle = title.as_ptr();
-            info.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
-            let item = SHBrowseForFolderW(&info);
-            if item.is_null() {
+            if CoCreateInstance(
+                &FileOpenDialog,
+                null_mut(),
+                CLSCTX_INPROC_SERVER,
+                &IFILE_OPEN_DIALOG,
+                &mut dialog,
+            ) < 0
+            {
                 return None;
             }
-            let mut buffer = vec![0u16; 32768];
-            let ok = SHGetPathFromIDListEx(item, buffer.as_mut_ptr(), buffer.len() as u32, 0);
-            CoTaskMemFree(item.cast());
-            let end = buffer.iter().position(|&c| c == 0)?;
-            (ok != 0 && end > 0).then(|| PathBuf::from(String::from_utf16_lossy(&buffer[..end])))
+            let d = &**dialog.cast::<*const DialogMethods>();
+            let mut options = 0;
+            (d.get_options)(dialog, &mut options);
+            (d.set_options)(dialog, options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
+            (d.set_title)(dialog, title.as_ptr());
+            let mut item: This = null_mut();
+            let mut path = None;
+            if (d.show)(dialog, main_window()) >= 0 && (d.result)(dialog, &mut item) >= 0 {
+                let i = &**item.cast::<*const ItemMethods>();
+                let mut name = null_mut();
+                if (i.name)(item, SIGDN_FILESYSPATH, &mut name) >= 0 {
+                    let n = (0..).take_while(|&n| *name.add(n) != 0).count();
+                    let text = std::slice::from_raw_parts(name, n);
+                    path = Some(PathBuf::from(OsString::from_wide(text)));
+                    CoTaskMemFree(name.cast());
+                }
+                (i.release)(item);
+            }
+            (d.release)(dialog);
+            path
         }
     })
     .ok()?

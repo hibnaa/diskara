@@ -449,7 +449,7 @@ pub fn local_offset(seconds: u32) -> i32 {
     // SAFETY: both pointers refer to live, correctly typed values.
     unsafe {
         let mut out: libc::tm = std::mem::zeroed();
-        let t = libc::time_t::from(seconds);
+        let t = seconds.into();
         if libc::localtime_r(&t, &mut out).is_null() {
             return 0;
         }
