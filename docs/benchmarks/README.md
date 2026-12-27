@@ -82,6 +82,8 @@ All runs found the same 317 lines. The comparison is not exactly equal: ripgrep 
 | the same with `opt-level = "s"` | 8.37 MB | 190 s |
 | **`"s"`, but 3 for engine and drawing** | **8.80 MB** | 187 s |
 
+Since 0.1.1 the C runtime is linked statically, which makes the program 9.02 MB. The table was measured before.
+
 Search times of the chosen profile and of `opt-level = 3` were equal within noise. Debug symbols are in a separate file. For quick optimized builds while developing:
 
 ```sh

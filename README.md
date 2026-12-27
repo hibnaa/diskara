@@ -8,7 +8,7 @@ Fast file search, content search and disk usage analysis in one small desktop pr
 
 ![File search](docs/images/files.png)
 
-**[Download 0.1.0](https://github.com/hibnaa/diskara/releases/latest)** for Windows and Linux. This is the first release. It is tested on Windows 11, the Linux build is experimental. See [platforms](#platforms).
+**[Download 0.1.1](https://github.com/hibnaa/diskara/releases/latest)** for Windows and Linux. It is tested on Windows 11, the Linux build is experimental. See [platforms](#platforms).
 
 ## Features
 
@@ -42,7 +42,7 @@ One machine: Ryzen 5 5600, 32 GB, NVMe, Windows 11, system drive with about 3.5 
 | First scan | 17 to 77 s, depending on the Windows cache |
 | Memory while idle | 250 MiB, 0.2 % of one CPU core |
 | Analyze the whole drive | 1.1 s |
-| Program size | 8.8 MB, one file |
+| Program size | 9.0 MB, one file |
 
 Conditions, commands, percentiles and synthetic tests up to ten million entries are in [docs/benchmarks](docs/benchmarks/README.md).
 
@@ -54,7 +54,7 @@ Conditions, commands, percentiles and synthetic tests up to ten million entries 
 It needs no installation and no administrator rights. The files are not signed, so Windows SmartScreen may warn about an unknown publisher. Compare the package with `SHA256SUMS` from the release page:
 
 ```powershell
-Get-FileHash diskara-0.1.0-windows-x64.zip
+Get-FileHash diskara-0.1.1-windows-x64.zip
 ```
 
 To uninstall, delete the folder and `%LOCALAPPDATA%\Diskara` (Linux: `~/.local/share/diskara`).

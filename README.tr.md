@@ -6,7 +6,7 @@ Dosya arama, içerik arama ve disk kullanım analizini tek ve küçük bir masa�
 
 *English: [README.md](README.md)*
 
-**[0.1.0 sürümünü indirin](https://github.com/hibnaa/diskara/releases/latest)** (Windows ve Linux). Bu ilk sürümdür. Windows 11 üzerinde denendi, Linux paketi deneyseldir.
+**[0.1.1 sürümünü indirin](https://github.com/hibnaa/diskara/releases/latest)** (Windows ve Linux). Windows 11 üzerinde denendi, Linux paketi deneyseldir.
 
 ## Özellikler
 
@@ -26,7 +26,7 @@ Tek makine: Ryzen 5 5600, 32 GB, NVMe, Windows 11, yaklaşık 3,5 milyon öğeli
 | İlk tarama | Windows önbelleğine göre 17–77 sn |
 | Boştayken bellek | 250 MiB, bir çekirdeğin %0,2'si |
 | Bütün diskin analizi | 1,1 sn |
-| Program boyutu | 8,8 MB, tek dosya |
+| Program boyutu | 9,0 MB, tek dosya |
 
 Koşullar ve komutlar: [docs/benchmarks](docs/benchmarks/README.md).
 
@@ -38,7 +38,7 @@ Koşullar ve komutlar: [docs/benchmarks](docs/benchmarks/README.md).
 Kurulum ve yönetici izni gerekmez. Dosyalar imzalı olmadığından Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. İndirdiğiniz paketi sürüm sayfasındaki `SHA256SUMS` ile karşılaştırabilirsiniz:
 
 ```powershell
-Get-FileHash diskara-0.1.0-windows-x64.zip
+Get-FileHash diskara-0.1.1-windows-x64.zip
 ```
 
 Kaldırmak için klasörü ve `%LOCALAPPDATA%\Diskara` klasörünü silin.
