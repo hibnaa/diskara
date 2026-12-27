@@ -194,6 +194,10 @@ pub fn is_elevated() -> bool {
 pub fn prefers_turkish() -> bool {
     sys::prefers_turkish()
 }
+/// Open for one pass from start to end without recalling cloud content.
+pub fn open_sequential(path: &Path) -> io::Result<std::fs::File> {
+    sys::open_sequential(path)
+}
 /// Seconds to add to UTC for local time at the given moment.
 pub fn local_offset(seconds: u32) -> i32 {
     sys::local_offset(seconds)

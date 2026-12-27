@@ -356,3 +356,12 @@ pub fn local_offset(seconds: u32) -> i32 {
         ((shifted - ticks) / 10_000_000) as i32
     }
 }
+
+pub fn open_sequential(path: &Path) -> io::Result<std::fs::File> {
+    let h = open_handle(
+        &verbatim(path),
+        GENERIC_READ,
+        FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_OPEN_NO_RECALL,
+    )?;
+    Ok(h.into())
+}

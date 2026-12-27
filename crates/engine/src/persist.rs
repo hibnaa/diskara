@@ -29,13 +29,12 @@ pub struct Header {
 struct Checksum(u64);
 impl Checksum {
     fn update(&mut self, bytes: &[u8]) {
-        let mut words = bytes.chunks_exact(8);
+        let (words, rest) = bytes.as_chunks::<8>();
         let mut h = self.0;
-        for w in &mut words {
-            h = (h.rotate_left(23) ^ u64::from_le_bytes(w.try_into().unwrap()))
-                .wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        for w in words {
+            h = (h.rotate_left(23) ^ u64::from_le_bytes(*w)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
         }
-        for &b in words.remainder() {
+        for &b in rest {
             h = (h.rotate_left(23) ^ u64::from(b) ^ 0x100).wrapping_mul(0x9e37_79b9_7f4a_7c15);
         }
         self.0 = h;
@@ -132,11 +131,7 @@ impl<R: Read> Source<R> {
         while out.len() < n {
             let bytes = (n - out.len()).min(BLOCK / N) * N;
             self.fill(&mut block[..bytes])?;
-            out.extend(
-                block[..bytes]
-                    .chunks_exact(N)
-                    .map(|c| decode(c.try_into().unwrap())),
-            );
+            out.extend(block[..bytes].as_chunks::<N>().0.iter().map(|c| decode(*c)));
         }
         Ok(out)
     }

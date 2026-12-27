@@ -54,6 +54,10 @@ impl Exclusions {
             s.trim_end_matches('/').to_owned()
         }
     }
+    /// Normalized rules in no particular order.
+    pub fn rules(&self) -> Vec<String> {
+        self.paths.iter().chain(&self.names).cloned().collect()
+    }
     pub fn matches(&self, dir: &Path, name: &str) -> bool {
         if !self.names.is_empty() {
             let name = crate::fold::fold(name);

@@ -245,7 +245,7 @@ impl Query {
     }
     fn text(&mut self, body: &str, quoted: bool, negated: bool, path: bool) {
         let body = if path {
-            body.replace(['/', '\\'], &MAIN_SEPARATOR.to_string())
+            body.replace(['/', '\\'], std::path::MAIN_SEPARATOR_STR)
         } else {
             body.to_owned()
         };
@@ -296,6 +296,10 @@ impl Query {
             || self.options.skip_hidden
     }
 
+    /// Test a single entry.
+    pub fn matches(&self, x: &Index, id: Id) -> bool {
+        self.accepts(x, id, &mut String::new())
+    }
     fn accepts(&self, x: &Index, id: Id, buffer: &mut String) -> bool {
         let f = x.flags[id as usize];
         if f & DEAD != 0 {

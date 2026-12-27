@@ -456,3 +456,15 @@ pub fn local_offset(seconds: u32) -> i32 {
         out.tm_gmtoff as i32
     }
 }
+pub fn open_sequential(path: &Path) -> io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    // Do not block on a FIFO that replaced a regular file.
+    let file = fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK)
+        .open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    Ok(file)
+}
