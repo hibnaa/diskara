@@ -4,6 +4,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+### Added
+
+- Columns change their width by dragging the line between two headers. A double click fits a column to its content. Wide tables scroll sideways, also with Shift and the wheel.
+- The system theme follows the high contrast setting of Windows.
+- Settings and indexes are saved when Windows signs out or shuts down while Diskara is open.
+- A message appears when the clipboard cannot be used.
+
+### Changed
+
+- The setting for the graphics card uses it only while there is much to draw. `--gpu` always uses it.
+- Drawing on the graphics card needs DirectX 12 or Vulkan. OpenGL was left out to keep the program small. Without them the processor draws.
+- Screen readers get tables with rows, cells and column headers instead of lists.
+
+### Security
+
+- Linux: another program on D-Bus could end the accessibility connection (RUSTSEC-2026-0724). Diskara uses the patched zbus 5.19.0 of Nativyra.
+
 ## [0.1.1] - 2026-12-27
 
 ### Fixed

@@ -32,8 +32,10 @@ for p in sorted(packages, key=lambda p: (p["name"], p["version"])):
     if (p["name"], p["version"]) not in linked or own.match(p["name"]):
         continue
     folder = Path(p["manifest_path"]).parent
-    # Workspace members of Nativyra share the license of their repository.
-    places = [folder] if p["source"] else [folder.parent.parent]
+    # Workspace members of Nativyra share the license of their repository, but its
+    # patched copies of other packages have their own.
+    own_text = p["source"] or any(NAMES.match(f.name) for f in folder.iterdir())
+    places = [folder] if own_text else [folder.parent.parent]
     label = f"{p['name']} {p['version']}"
     listed.append(f"{label}  ({p['license'] or 'see license text'})  {p['repository'] or ''}".rstrip())
     files = sorted(f for place in places for f in place.rglob("*")

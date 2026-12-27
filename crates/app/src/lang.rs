@@ -74,6 +74,7 @@ texts! {
     analyze_here: "Disk kullanımını analiz et", "Analyze disk usage";
     exclude_here: "Bu klasörü indeksten hariç tut", "Exclude this folder from the index";
     copied: "Kopyalandı", "Copied";
+    clipboard_failed: "Pano kullanılamadı", "The clipboard could not be used";
     open_failed: "Açılamadı", "Could not open";
 
     content_hint: "Dosyaların içinde ara", "Search inside files";
@@ -134,7 +135,7 @@ texts! {
     language: "Dil", "Language";
     renderer: "Çizim (yeniden başlatınca geçerli)", "Rendering (after restart)";
     cpu: "İşlemci (CPU)", "Processor (CPU)";
-    gpu: "Ekran kartı (GPU)", "Graphics card (GPU)";
+    gpu: "Gerekince ekran kartı (GPU)", "Graphics card (GPU) when needed";
     indexed: "İndekslenen diskler", "Indexed disks";
     index_on: "İndeksleniyor", "Indexed";
     index_off: "Kapalı", "Off";

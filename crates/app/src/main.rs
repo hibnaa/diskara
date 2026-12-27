@@ -47,6 +47,17 @@ fn arguments(args: impl Iterator<Item = String>) -> Arguments {
     out
 }
 
+/// The setting uses the GPU only while there is much to draw, so that an idle
+/// window needs no graphics memory. `--gpu` always uses it if there is one.
+fn renderer(argument: Option<bool>, setting: bool) -> nativyra::Renderer {
+    use nativyra::Renderer::*;
+    match (argument, setting) {
+        (Some(true), _) => Auto,
+        (None, true) => Adaptive,
+        _ => Cpu,
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(windows)]
@@ -71,9 +82,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         title: "Diskara".into(),
         size: settings.size,
         minimum: (760, 480),
-        software: !args.gpu.unwrap_or(settings.gpu),
+        renderer: renderer(args.gpu, settings.gpu),
         font: cfg!(windows).then(|| "Segoe UI".into()),
         icon: Some((look::app_icon(48), 48, 48)),
+        ..Default::default()
     };
     let mut ui = nativyra::Ui::default();
     let app = app::App::new(&mut ui, settings, directory, args.start);
@@ -92,5 +104,10 @@ mod tests {
         let (page, folder) = a.start.unwrap();
         assert!(page == Page::Disk && folder.is_absolute() && folder.ends_with("x"));
         assert!(parse("--cpu").start.is_none());
+        use nativyra::Renderer;
+        assert_eq!(renderer(a.gpu, false), Renderer::Auto);
+        assert_eq!(renderer(Some(false), true), Renderer::Cpu);
+        assert_eq!(renderer(None, true), Renderer::Adaptive);
+        assert_eq!(renderer(None, false), Renderer::Cpu);
     }
 }

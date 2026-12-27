@@ -3,6 +3,7 @@
 Works without stealing focus or the pointer. Requires pywinauto and Pillow."""
 import ctypes
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -55,14 +56,18 @@ class Window:
             sleep(0.05)
         raise AssertionError(f"no {what} in {texts}")
 
-    def button(self, name, kind="Button"):
-        found = [(c.window_text(), c) for c in self.window.descendants(control_type=kind)]
-        # An exact name wins over a longer one.
-        for matches in (str.__eq__, str.startswith):
-            for text, control in found:
-                if matches(text, name):
-                    return control
-        raise AssertionError(f"no {kind} {name} in {self.texts(kind)}")
+    def button(self, name, kind="Button", timeout=5):
+        """Find a control. New ones reach UI Automation shortly after they are drawn."""
+        end = monotonic() + timeout
+        while True:
+            found = [(c.window_text(), c) for c in self.window.descendants(control_type=kind)]
+            # An exact name wins over a longer one.
+            for matches in (str.__eq__, str.startswith):
+                for text, control in found:
+                    if matches(text, name):
+                        return control
+            assert monotonic() < end, f"no {kind} {name} in {[text for text, _ in found]}"
+            sleep(0.05)
 
     def wait_for(self, name, kind, ending=""):
         text = self.wait(lambda s: s.startswith(name) and s.endswith(ending), name, kind=kind)
@@ -103,14 +108,53 @@ class Window:
         at = (r.left + x if x is not None else (r.left + r.right) // 2, (r.top + r.bottom) // 2)
         self.click_at(*win32gui.ScreenToClient(self.handle, at), right=right, times=times)
 
+    @contextmanager
+    def together(self):
+        """Post several messages before the program sees the first one. Windows adds one
+        that the pointer left, because the real one is elsewhere, and a press after it
+        would hit nothing."""
+        process = int(self.process._handle)
+        ctypes.windll.ntdll.NtSuspendProcess(process)
+        try:
+            yield
+        finally:
+            ctypes.windll.ntdll.NtResumeProcess(process)
+
+    def point(self, x, y):
+        """A move to the last position is ignored, so come from the next pixel."""
+        for x in (x + 1, x):
+            win32gui.PostMessage(self.handle, win32con.WM_MOUSEMOVE, 0, (y << 16) | (x & 0xFFFF))
+
     def click_at(self, x, y, right=False, times=1):
         where = (y << 16) | (x & 0xFFFF)
         down, up = ((win32con.WM_RBUTTONDOWN, win32con.WM_RBUTTONUP) if right
                     else (win32con.WM_LBUTTONDOWN, win32con.WM_LBUTTONUP))
         for _ in range(times):
-            win32gui.PostMessage(self.handle, win32con.WM_MOUSEMOVE, 0, where)
-            win32gui.PostMessage(self.handle, down, 1, where)
-            win32gui.PostMessage(self.handle, up, 0, where)
+            with self.together():
+                self.point(x, y)
+                win32gui.PostMessage(self.handle, down, 1, where)
+                win32gui.PostMessage(self.handle, up, 0, where)
+
+    def drag(self, control, dx):
+        """Move the pointer in several steps with the primary button held."""
+        r = control.rectangle()
+        x, y = win32gui.ScreenToClient(self.handle, ((r.left + r.right) // 2, (r.top + r.bottom) // 2))
+
+        def post(message, x, buttons):
+            win32gui.PostMessage(self.handle, message, buttons, (y << 16) | (x & 0xFFFF))
+
+        with self.together():
+            self.point(x, y)
+            post(win32con.WM_LBUTTONDOWN, x, 1)
+            for i in range(1, 6):
+                post(win32con.WM_MOUSEMOVE, x + dx * i // 5, 1)
+            post(win32con.WM_LBUTTONUP, x + dx, 0)
+
+    def until(self, condition, what, timeout=15):
+        end = monotonic() + timeout
+        while not condition():
+            assert monotonic() < end, f"no {what}"
+            sleep(0.05)
 
     def key(self, name):
         code = NAMED[name]

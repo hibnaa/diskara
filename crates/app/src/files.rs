@@ -120,11 +120,11 @@ impl Files {
         self.table.set_columns(
             cx.ui,
             vec![
-                Column::new(t.name, flexible(160., 2.)),
-                Column::new(t.folder, flexible(140., 3.)),
-                Column::new(t.size, fixed(92.)).aligned(Align::End),
-                Column::new(t.modified, fixed(136.)),
-                Column::new(t.created, fixed(136.)),
+                look::column(t.name, flexible(160., 2.)),
+                look::column(t.folder, flexible(140., 3.)),
+                look::column(t.size, fixed(92.)).aligned(Align::End),
+                look::column(t.modified, fixed(136.)),
+                look::column(t.created, fixed(136.)),
             ],
         );
         self.controls(cx);

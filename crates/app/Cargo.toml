@@ -10,7 +10,8 @@ repository.workspace = true
 [features]
 default = ["gpu"]
 # Hardware rendering. Without it the window is always drawn on the CPU.
-gpu = ["nativyra/gpu"]
+# OpenGL is left out for its size: without the others the CPU draws as well.
+gpu = ["nativyra/dx12", "nativyra/vulkan", "nativyra/metal"]
 
 [dependencies]
 diskara-engine.workspace = true

@@ -3,7 +3,9 @@ use crate::{
     lang::{Lang, Texts},
     settings::Look,
 };
-use nativyra::{Align, Id, Ink, Kind, Paint, Piece, Rect, Style, Theme, Track, Ui};
+use nativyra::{
+    Align, Column, Id, Ink, Kind, Paint, Piece, Rect, Style, SystemPreferences, Theme, Track, Ui,
+};
 
 const LIGHT: Theme = Theme {
     background: 0xf5f6f8,
@@ -25,12 +27,13 @@ const DARK: Theme = Theme {
     focus: 0xffc46b,
     radius: 6.,
 };
-pub fn theme(look: Look, system_dark: bool) -> Theme {
+pub fn theme(look: Look, system: &SystemPreferences) -> Theme {
     match look {
         Look::Light => LIGHT,
         Look::Dark => DARK,
         Look::Contrast => Theme::CONTRAST,
-        Look::System if system_dark => DARK,
+        Look::System if system.high_contrast => Theme::CONTRAST,
+        Look::System if system.dark => DARK,
         Look::System => LIGHT,
     }
 }
@@ -151,6 +154,11 @@ pub fn fixed(w: f32) -> Track {
 }
 pub fn flexible(min: f32, weight: f32) -> Track {
     Track::new(min, f32::INFINITY, weight).unwrap()
+}
+
+/// A column that the user can make narrower and wider.
+pub fn column(title: &str, track: Track) -> Column {
+    Column::new(title, track).resizable(48.0..=2000.)
 }
 
 pub fn button(ui: &mut Ui, parent: Id, text: &str) -> Id {
@@ -302,6 +310,16 @@ mod tests {
         assert_eq!(size(250 << 30, Lang::English), "250 GB");
         assert_eq!(percent(1, 3, Lang::Turkish), "%33,3");
         assert_eq!(percent(0, 0, Lang::English), "0.0%");
+    }
+    #[test]
+    fn system_look_follows_contrast_before_dark() {
+        let mut system = SystemPreferences::default();
+        assert_eq!(theme(Look::System, &system), LIGHT);
+        system.dark = true;
+        assert_eq!(theme(Look::System, &system), DARK);
+        system.high_contrast = true;
+        assert_eq!(theme(Look::System, &system), Theme::CONTRAST);
+        assert_eq!(theme(Look::Light, &system), LIGHT);
     }
     #[test]
     fn classes_and_icon() {

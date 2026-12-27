@@ -33,7 +33,7 @@ pub struct App {
     set: Settings,
     core: Arc<Core>,
     t: &'static Texts,
-    system_dark: bool,
+    system: SystemPreferences,
     out: Vec<Action>,
     nav: Id,
     tabs: [Id; 4],
@@ -90,7 +90,7 @@ impl App {
         start: Option<(Page, PathBuf)>,
     ) -> Self {
         let t = texts(&set);
-        ui.theme = look::theme(set.look, false);
+        ui.theme = look::theme(set.look, &SystemPreferences::default());
         let nav = ui.panel(Rect::default(), Paint(Ink::Surface, 255), 0.);
         let core = Core::new(directory, set.limits, nav);
         let tabs = Page::ALL.map(|_| {
@@ -121,7 +121,7 @@ impl App {
             set,
             core,
             t,
-            system_dark: false,
+            system: SystemPreferences::default(),
             out,
             nav,
             tabs,
@@ -318,7 +318,7 @@ impl App {
             }
             Action::Look(look) => {
                 self.set.look = look;
-                ui.theme = look::theme(look, self.system_dark);
+                ui.theme = look::theme(look, &self.system);
                 self.out.push(Action::Save);
             }
             Action::Language(lang) => {
@@ -847,8 +847,30 @@ impl Application for App {
     fn hover(&mut self, ui: &mut Ui, x: f32, y: f32) -> bool {
         self.page == Page::Disk && self.disk.hover(cx!(self, ui), x, y)
     }
-    fn drag(&mut self, ui: &mut Ui, id: Id, _: f32, y: f32) -> bool {
-        let moved = self.table().is_some_and(|t| t.drag(ui, id, y));
+    fn scroll_horizontal(&mut self, ui: &mut Ui, pixels: f64) -> bool {
+        let moved =
+            !self.menu.is_open() && self.table().is_some_and(|t| t.scroll_sideways(ui, pixels));
+        if moved {
+            self.draw(ui);
+        }
+        moved
+    }
+    /// Pages handle rows and headers themselves in `activate`. What is left
+    /// for the table is a double click between two headers, which fits the
+    /// column to its content.
+    fn control(&mut self, ui: &mut Ui, event: ControlEvent) {
+        let Some(table) = self.table() else { return };
+        let own = match event {
+            ControlEvent::Activated(id) => table.event(id).is_none(),
+            ControlEvent::Measured { .. } => true,
+            _ => false,
+        };
+        if own && table.control(ui, &event) {
+            self.draw(ui);
+        }
+    }
+    fn drag(&mut self, ui: &mut Ui, id: Id, x: f32, y: f32) -> bool {
+        let moved = self.table().is_some_and(|t| t.drag_to(ui, id, x, y));
         if moved {
             self.draw(ui);
         }
@@ -876,17 +898,32 @@ impl Application for App {
         self.act(ui);
         true
     }
-    fn system_theme(&mut self, ui: &mut Ui, dark: bool) -> bool {
-        self.system_dark = dark;
-        ui.theme = look::theme(self.set.look, dark);
-        self.draw(ui);
-        true
+    fn event(&mut self, ui: &mut Ui, event: Event) -> bool {
+        match event {
+            Event::Preferences(system) => {
+                self.system = system;
+                ui.theme = look::theme(self.set.look, &system);
+                self.draw(ui);
+                true
+            }
+            // Replaces the message that the path was copied.
+            Event::ClipboardFailed(e) => {
+                let text = format!("{}: {}", self.t.clipboard_failed, e.message);
+                self.core.notify(text);
+                false
+            }
+            _ => false,
+        }
+    }
+    /// Windows ends the session or a callback panicked. Nothing else runs
+    /// afterwards that could save the index.
+    fn save_state(&mut self) {
+        self.save();
+        self.core.stop();
     }
 }
 impl Drop for App {
     fn drop(&mut self) {
-        self.save();
-
-        self.core.stop();
+        self.save_state();
     }
 }

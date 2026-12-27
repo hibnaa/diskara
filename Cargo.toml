@@ -15,6 +15,12 @@ diskara-platform = { path = "crates/platform" }
 diskara-engine = { path = "crates/engine" }
 memchr = "2.7"
 
+# Nativyra carries a fix for RUSTSEC-2026-0724 in its copy of zbus 5.19.0. Cargo
+# ignores patches of dependencies, so it is repeated here. Remove it together with
+# the copy, see ../Nativyra/third_party/README.md.
+[patch.crates-io]
+zbus = { path = "../Nativyra/third_party/zbus" }
+
 [profile.dev]
 debug = 1
 

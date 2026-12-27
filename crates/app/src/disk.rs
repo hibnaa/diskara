@@ -161,33 +161,36 @@ impl Disk {
     }
     fn columns(&mut self, cx: &mut Cx) {
         let t = cx.t;
-        let number = |name, w| Column::new(name, fixed(w)).aligned(Align::End);
+        let number = |name, w| look::column(name, fixed(w)).aligned(Align::End);
         let columns = match self.tab {
             Tab::Tree | Tab::Map => vec![
-                Column::new(t.name, flexible(180., 1.)),
-                Column::new(t.share, fixed(150.)),
+                look::column(t.name, flexible(180., 1.)),
+                look::column(t.share, fixed(150.)),
                 number(t.on_disk, 88.),
                 number(t.size, 88.),
                 number(t.files, 88.),
-                Column::new(t.modified, fixed(130.)),
+                look::column(t.modified, fixed(130.)),
             ],
             Tab::Files | Tab::Folders => vec![
-                Column::new(t.name, flexible(140., 2.)).fixed_order(),
-                Column::new(t.folder, flexible(140., 3.)).fixed_order(),
-                Column::new(t.share, fixed(150.)).fixed_order(),
+                look::column(t.name, flexible(140., 2.)).fixed_order(),
+                look::column(t.folder, flexible(140., 3.)).fixed_order(),
+                look::column(t.share, fixed(150.)).fixed_order(),
                 number(t.on_disk, 88.).fixed_order(),
                 number(t.size, 88.).fixed_order(),
-                Column::new(t.modified, fixed(130.)).fixed_order(),
+                look::column(t.modified, fixed(130.)).fixed_order(),
             ],
             Tab::Types => vec![
-                Column::new(t.file_type, flexible(140., 1.)).fixed_order(),
-                Column::new(t.share, fixed(200.)).fixed_order(),
+                look::column(t.file_type, flexible(140., 1.)).fixed_order(),
+                look::column(t.share, fixed(200.)).fixed_order(),
                 number(t.on_disk, 100.).fixed_order(),
                 number(t.size, 100.).fixed_order(),
                 number(t.files, 100.).fixed_order(),
             ],
         };
         self.table.set_columns(cx.ui, columns);
+        self.show_order(cx);
+    }
+    fn show_order(&mut self, cx: &mut Cx) {
         let sort = (self.tab == Tab::Tree).then(|| {
             let column = match self.order {
                 Order::Name => 0,
@@ -796,7 +799,7 @@ impl Disk {
                     let same = order == self.order;
                     self.descending = if same { !self.descending } else { i > 0 };
                     self.order = order;
-                    self.columns(cx);
+                    self.show_order(cx);
                     self.table.top();
                     self.layout(cx, area);
                 }
