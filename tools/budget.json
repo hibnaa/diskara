@@ -1,3 +1,4 @@
 {
-  "win32": { "binary_bytes": 9400000, "crates": 190 }
+  "win32": { "binary_bytes": 9400000, "crates": 190 },
+  "linux": { "binary_bytes": 12200000, "crates": 240 }
 }
