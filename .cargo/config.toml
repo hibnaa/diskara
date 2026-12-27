@@ -1,0 +1,5 @@
+# A clean Windows has no Visual C++ runtime, so the programs contain it.
+# The RUSTFLAGS variable replaces this setting. tools/check_imports.py
+# verifies the result.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

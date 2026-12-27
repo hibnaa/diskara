@@ -67,6 +67,9 @@ jobs:
       - name: Size and dependency budget
         run: python tools/check_budget.py
       - if: runner.os == 'Windows'
+        name: No Visual C++ runtime needed
+        run: python tools/check_imports.py
+      - if: runner.os == 'Windows'
         name: Application test
         run: |
           pip install pywinauto==0.6.9 Pillow

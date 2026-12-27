@@ -23,6 +23,7 @@ cargo build --release -p diskara
 python tests/windows_app.py          # Windows, needs pywinauto and Pillow
 python tests/windows_app.py --gpu
 python tools/check_budget.py
+python tools/check_imports.py       # Windows
 ```
 
 `windows_app.py` opens the real window on a temporary folder tree. It uses a separate data directory and replaces the clipboard content.

@@ -19,6 +19,7 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 ## Open
 
 - Not tested: drag and drop with a real pointer, Windows 10, ARM64, rotational disks, battery mode, removal of a disk in use, screen readers beyond UI Automation, scaling other than 100 %.
+- No package was started on a freshly installed Windows. Only its imports are checked.
 - Release packages are not signed.
 - A content search paused inside a large file keeps its governor slot until it continues, which holds up other work when the capacity is one.
 
@@ -29,5 +30,6 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 - cosmic-text ignores the alpha of text colors for glyph masks. Nativyra applies it itself.
 - `NoDefaultCurrentDirectoryInExePath` breaks relative program paths, so tests resolve them.
 - A system dialog needs the main window as owner, otherwise it can open behind it.
+- Test machines and CI runners have the Visual C++ runtime, so a missing one goes unnoticed there. `.cargo/config.toml` links it statically and `tools/check_imports.py` checks the result.
 - Local builds contain source paths with the user name in panic messages. Publish only packages built in CI.
 - Everything in `%LOCALAPPDATA%` is redirected for programs started from a packaged app. Use `--data` for tests.
