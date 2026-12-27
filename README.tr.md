@@ -6,7 +6,7 @@ Dosya arama, içerik arama ve disk kullanım analizini tek ve küçük bir masa�
 
 *English: [README.md](README.md)*
 
-**[0.1.1 sürümünü indirin](https://github.com/hibnaa/diskara/releases/latest)** (Windows ve Linux). Windows 11 üzerinde denendi, Linux paketi deneyseldir.
+**[0.2.0 sürümünü indirin](https://github.com/hibnaa/diskara/releases/latest)** (Windows ve Linux). Windows 11 üzerinde denendi, Linux paketi deneyseldir.
 
 ## Özellikler
 
@@ -38,7 +38,7 @@ Koşullar ve komutlar: [docs/benchmarks](docs/benchmarks/README.md).
 Kurulum ve yönetici izni gerekmez. Dosyalar imzalı olmadığından Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. İndirdiğiniz paketi sürüm sayfasındaki `SHA256SUMS` ile karşılaştırabilirsiniz:
 
 ```powershell
-Get-FileHash diskara-0.1.1-windows-x64.zip
+Get-FileHash diskara-0.2.0-windows-x64.zip
 ```
 
 Kaldırmak için klasörü ve `%LOCALAPPDATA%\Diskara` klasörünü silin.

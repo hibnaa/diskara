@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - Columns change their width by dragging the line between two headers. A double click fits a column to its content. Wide tables scroll sideways, also with Shift and the wheel.
@@ -41,6 +43,7 @@ First release. Tested on Windows 11. The Linux build is experimental.
 - Optional administrator helper that reads the NTFS file table for a faster first scan
 - Turkish and English interface, light and dark theme, keyboard and screen reader access, CPU and GPU rendering
 
-[Unreleased]: https://github.com/hibnaa/diskara/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/hibnaa/diskara/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/hibnaa/diskara/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/hibnaa/diskara/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/hibnaa/diskara/releases/tag/v0.1.0
