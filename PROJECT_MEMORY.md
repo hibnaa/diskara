@@ -11,7 +11,7 @@ Engine, both platform adapters, the four pages, settings, tests, benchmarks and 
 | Area | State |
 |---|---|
 | Windows 11 x64 | Unit and integration tests, window test with CPU and GPU renderer, real drive with 3.49 million entries |
-| Linux x64 | Engine and platform tests (musl build, run in WSL). The window builds in CI but was not started |
+| Linux x64 | Engine and platform tests (musl build, run in WSL). The released program starts and keeps running on Wayland in WSL, its pages were not checked. X11 stops without `libxkbcommon-x11` |
 | Fast scan as administrator | Parser and pipe tested. Never run on a real volume, because that needs a consent prompt |
 | Export | Report writing is unit-tested. The dialog part of `windows_app.py` passes in CI. It skips where another program replaces the Windows folder dialog, as on the development machine |
 | CI | Windows and Linux builds, tests and the window test on Windows |

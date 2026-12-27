@@ -99,8 +99,8 @@ You can drop a folder on the window to search or analyze it.
 |---|---|
 | Windows 11 x64 | Developed and tested here |
 | Windows 10 x64 | Expected to work, not tested |
-| Windows ARM64 | Type-checked in CI, not run |
-| Linux x64 | Engine and platform tests pass. The window has not been tried |
+| Windows ARM64 | Type-checked in CI, no package |
+| Linux x64 | Experimental. Tests pass and the program starts on Wayland (WSL). X11 needs `libxkbcommon-x11` and was not tried |
 | macOS | No adapter |
 
 Known limits: network drives are not indexed but can be searched and analyzed by choosing a folder. Files that are only in the cloud are listed and never downloaded for a content search.

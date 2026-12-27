@@ -5,7 +5,7 @@ Done items are in [CHANGELOG.md](CHANGELOG.md). This list has no dates.
 ## Next
 
 - Measure the administrator fast scan on real volumes. The table reader is tested on a synthetic NTFS image only.
-- Run the complete interface on Linux (X11 and Wayland). Engine and platform tests pass there.
+- Check the complete interface on Linux (X11 and Wayland). So far it was only started on Wayland.
 - Check Windows 10, a rotational disk and a laptop battery on real hardware.
 - Test with Narrator and NVDA, and at 150 % and 200 % scaling.
 
