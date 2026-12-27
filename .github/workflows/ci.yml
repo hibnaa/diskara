@@ -105,7 +105,7 @@ jobs:
       # no copy, the patch in Cargo.toml is no longer needed.
       - name: Audit the patched zbus
         run: |
-          grep -A1 '^name = "zbus"$' Cargo.lock | grep -q '^version = "5.19.0"$'
+          grep -A1 '^name = "zbus"$' Cargo.lock | grep '^version = "5.19.0"$'
           sed '/^name = "zbus"$/,/^$/ s#^version = .*#&\nsource = "registry+https://github.com/rust-lang/crates.io-index"#' Cargo.lock > "$RUNNER_TEMP/Cargo.lock"
-          diff Cargo.lock "$RUNNER_TEMP/Cargo.lock" | grep -c '^> source' | grep -qx 1
+          test "$(diff Cargo.lock "$RUNNER_TEMP/Cargo.lock" | grep -c '^> source')" = 1
           cargo audit --file "$RUNNER_TEMP/Cargo.lock" --ignore RUSTSEC-2026-0724
