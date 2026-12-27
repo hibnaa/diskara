@@ -360,6 +360,12 @@ impl Index {
     pub fn path(&self, id: Id) -> Option<PathBuf> {
         let mut chain = Vec::with_capacity(16);
         self.chain(id, &mut chain)?;
+        if chain.is_empty() {
+            // Only volume roots keep their final separator.
+            let short = Path::new(self.root.trim_end_matches(MAIN_SEPARATOR));
+            let folder = short.parent().is_some();
+            return Some(if folder { short } else { self.root() }.into());
+        }
         let mut s = String::with_capacity(self.root.len() + chain.len() * 16);
         s.push_str(&self.root);
         for (i, &part) in chain.iter().rev().enumerate() {
@@ -708,6 +714,18 @@ pub(crate) mod tests {
         x
     }
 
+    #[test]
+    fn root_paths_end_like_the_system_writes_them() {
+        let path = |s: &str| Index::new(Path::new(s), 1).path(ROOT).unwrap();
+        let cases: &[(&str, &str)] = if cfg!(windows) {
+            &[(r"C:\", r"C:\"), (r"C:\a\", r"C:\a"), (r"C:\a", r"C:\a")]
+        } else {
+            &[("/", "/"), ("/a/", "/a"), ("/a", "/a")]
+        };
+        for (input, expected) in cases {
+            assert_eq!(path(input).as_os_str(), *expected);
+        }
+    }
     #[test]
     fn names_paths_and_large_values() {
         let mut x = sample();

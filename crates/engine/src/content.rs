@@ -336,7 +336,8 @@ pub fn search(
         // File identities approximate the order on disk.
         files.sort_unstable_by_key(|f| f.1);
     }
-    job.set_total(files.len() as u64);
+    // Several volumes may be searched one after another in the same job.
+    job.set_total(job.done() + files.len() as u64);
     let next = AtomicUsize::new(0);
     let work = || {
         let mut scratch = Scratch::default();

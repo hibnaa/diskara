@@ -43,6 +43,8 @@ pub struct Usage {
     /// Additional names of files that were already counted. They occupy no
     /// space of their own.
     repeats: HashSet<Id>,
+    /// One bit per entry for files that pass the filter, if there is one.
+    counted: Option<Box<[u64]>>,
     pub extensions: Vec<Extension>,
     pub largest: Vec<Id>,
     pub denied: u32,
@@ -77,6 +79,13 @@ impl Usage {
             at += 1;
         }
         files.sort_unstable();
+        let counted = filter.map(|_| {
+            let mut bits = vec![0u64; x.slots().div_ceil(64)];
+            for &(_, id) in &files {
+                bits[id as usize / 64] |= 1 << (id % 64);
+            }
+            bits.into_boxed_slice()
+        });
         let repeats: HashSet<Id> = files
             .windows(2)
             .filter(|w| w[0].0 == w[1].0 && w[0].0 != 0)
@@ -139,6 +148,7 @@ impl Usage {
             children,
             totals,
             repeats,
+            counted,
             extensions,
             largest,
             denied,
@@ -148,6 +158,12 @@ impl Usage {
     pub fn totals(&self, x: &Index, id: Id) -> Totals {
         if let Some(d) = self.children.dense(id) {
             return self.totals[d];
+        }
+        let bits = self.counted.as_deref();
+        // Entries added after the analysis were not counted either.
+        let word = bits.map_or(u64::MAX, |b| *b.get(id as usize / 64).unwrap_or(&0));
+        if word >> (id % 64) & 1 == 0 {
+            return Totals::default();
         }
         Totals {
             size: x.size(id),
@@ -174,6 +190,8 @@ impl Usage {
             .iter()
             .copied()
             .filter(|&i| x.alive(i))
+            // A filter also hides folders without matching files.
+            .filter(|&i| self.counted.is_none() || self.totals(x, i).files > 0)
             .collect();
         out.sort_by_cached_key(|&i| {
             let t = self.totals(x, i);
@@ -483,6 +501,23 @@ mod tests {
         x.relocate(1, late, "a");
         let u = Usage::new(&x, ROOT, None);
         assert_eq!(u.totals(&x, late).allocated, 1000);
+    }
+    #[test]
+    fn filters_apply_to_every_view() {
+        let x = sample();
+        let q = Query::parse("ext:txt", Options::default()).unwrap();
+        let u = Usage::new(&x, ROOT, Some(&q));
+        assert_eq!(u.children(&x, ROOT, Order::Name, false), [5]);
+        assert_eq!(u.totals(&x, 6), Totals::default());
+        let area = Area {
+            w: 100.,
+            h: 100.,
+            ..Default::default()
+        };
+        let cells = u.treemap(&x, ROOT, area, 1., 100);
+        assert_eq!(cells.iter().map(|c| c.id).collect::<Vec<_>>(), [5]);
+        let mut csv = Vec::new();
+        assert_eq!(u.export(&x, Format::Csv, true, &mut csv).unwrap(), 2);
     }
     #[test]
     fn exports_are_well_formed() {

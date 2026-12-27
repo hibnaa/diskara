@@ -113,8 +113,11 @@ impl Store {
         self.revision.fetch_add(1, Relaxed);
     }
     fn replace(&self, index: Index) {
-        *write(&self.index) = index;
+        let mut current = write(&self.index);
+        *current = index;
+        // Under the lock, so readers can trust entry numbers of this epoch.
         self.epoch.fetch_add(1, Relaxed);
+        drop(current);
         self.revision.fetch_add(1, Relaxed);
     }
     fn stopping(&self) -> bool {
@@ -208,7 +211,9 @@ impl Catalog {
     }
     /// Stop following and delete all index files.
     pub fn clear(&self) -> std::io::Result<()> {
-        lock(&self.followers).clear();
+        // Joining the threads may take a moment, so not under the lock.
+        let stopped = std::mem::take(&mut *lock(&self.followers));
+        drop(stopped);
         let files = match std::fs::read_dir(&self.directory) {
             Ok(files) => files,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
