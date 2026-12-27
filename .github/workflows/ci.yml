@@ -56,6 +56,9 @@ jobs:
       - run: cargo test --locked --workspace
       - name: Release build with timings
         run: cargo build --locked --release -p diskara --timings
+        env:
+          # Windows symbols are in the PDB. On Linux they would stay in the program.
+          CARGO_PROFILE_RELEASE_STRIP: ${{ runner.os == 'Linux' && 'symbols' || 'none' }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'

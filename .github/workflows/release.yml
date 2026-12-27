@@ -38,6 +38,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev fonts-dejavu-core
       - run: cargo test --locked --workspace
       - run: cargo build --locked --release -p diskara
+        env:
+          # Windows symbols are in the PDB. On Linux they would stay in the program.
+          CARGO_PROFILE_RELEASE_STRIP: ${{ runner.os == 'Linux' && 'symbols' || 'none' }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
