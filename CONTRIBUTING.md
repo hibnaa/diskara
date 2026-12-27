@@ -37,6 +37,15 @@ python tools/check_budget.py
 - General user interface parts go to Nativyra. Update `nativyra.rev` after its tests and the Diskara tests passed together.
 - Every visible text exists in Turkish and English (`crates/app/src/lang.rs`).
 
+- After a change of dependencies run `python tools/make_licenses.py`. CI compares the result.
+
+## Release
+
+1. Set the version in `Cargo.toml`, date the section in `CHANGELOG.md` and let CI pass on `main`.
+2. Run the *Release* workflow by hand. It builds the packages without publishing them.
+3. Push the tag `vX.Y.Z`. The workflow creates a draft with packages and checksums.
+4. Try the packages of the draft, then publish it.
+
 ## Branches
 
 `main` always builds. Use `feature/…`, `fix/…` or `perf/…` branches for larger work and merge them when all checks pass.

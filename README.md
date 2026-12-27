@@ -8,7 +8,7 @@ Fast file search, content search and disk usage analysis in one small desktop pr
 
 ![File search](docs/images/files.png)
 
-> **Status:** 0.1.0 is in development. It is tested on Windows 11. Engine tests also pass on Linux. See [platforms](#platforms).
+**[Download 0.1.0](https://github.com/hibnaa/diskara/releases/latest)** for Windows and Linux. This is the first release. It is tested on Windows 11, the Linux build is experimental. See [platforms](#platforms).
 
 ## Features
 
@@ -48,7 +48,20 @@ Conditions, commands, percentiles and synthetic tests up to ten million entries 
 
 ## Installation
 
-There is no release yet. Build from source with Rust 1.98 or newer:
+1. Download the package for your system from the [latest release](https://github.com/hibnaa/diskara/releases/latest).
+2. Extract it anywhere and start `diskara.exe` (Windows) or `./diskara` (Linux).
+
+It needs no installation and no administrator rights. The files are not signed, so Windows SmartScreen may warn about an unknown publisher. Compare the package with `SHA256SUMS` from the release page:
+
+```powershell
+Get-FileHash diskara-0.1.0-windows-x64.zip
+```
+
+To uninstall, delete the folder and `%LOCALAPPDATA%\Diskara` (Linux: `~/.local/share/diskara`).
+
+### Build from source
+
+Rust 1.98 or newer:
 
 ```sh
 git clone https://github.com/hibnaa/diskara
@@ -58,7 +71,7 @@ cd diskara
 cargo build --release -p diskara
 ```
 
-The program is `target/release/diskara`. It needs no installation and no administrator rights. Add `--no-default-features` for a smaller build without GPU support.
+The program is `target/release/diskara`. Add `--no-default-features` for a smaller build without GPU support.
 
 ```
 diskara [--files | --content | --analyze] [FOLDER] [--cpu | --gpu] [--data DIR]
@@ -100,4 +113,4 @@ No telemetry and no network code. File names of indexed disks are stored in your
 
 [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Decisions](docs/adr) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Licensed under [Apache-2.0](LICENSE).
+Licensed under [Apache-2.0](LICENSE). The licenses of the libraries are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

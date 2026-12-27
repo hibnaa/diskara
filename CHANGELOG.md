@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
+First release. Tested on Windows 11. The Linux build is experimental.
+
 ### Added
 
 - Name search over all indexed disks with words, phrases, wildcards, regular expressions and filters for extension, size, dates, type and folder
@@ -13,3 +17,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 - Limits for CPU, memory and read speed, lower priority for background work, battery and low-memory adaptation
 - Optional administrator helper that reads the NTFS file table for a faster first scan
 - Turkish and English interface, light and dark theme, keyboard and screen reader access, CPU and GPU rendering
+
+[Unreleased]: https://github.com/hibnaa/diskara/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/hibnaa/diskara/releases/tag/v0.1.0

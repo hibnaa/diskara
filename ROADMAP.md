@@ -2,7 +2,7 @@
 
 Done items are in [CHANGELOG.md](CHANGELOG.md). This list has no dates.
 
-## Before 0.1.0
+## Next
 
 - Measure the administrator fast scan on real volumes. The table reader is tested on a synthetic NTFS image only.
 - Run the complete interface on Linux (X11 and Wayland). Engine and platform tests pass there.

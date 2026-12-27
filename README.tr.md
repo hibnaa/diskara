@@ -6,7 +6,7 @@ Dosya arama, içerik arama ve disk kullanım analizini tek ve küçük bir masa�
 
 *English: [README.md](README.md)*
 
-> **Durum:** 0.1.0 geliştiriliyor. Windows 11 üzerinde denendi. Motor testleri Linux'ta da geçiyor.
+**[0.1.0 sürümünü indirin](https://github.com/hibnaa/diskara/releases/latest)** (Windows ve Linux). Bu ilk sürümdür. Windows 11 üzerinde denendi, Linux paketi deneyseldir.
 
 ## Özellikler
 
@@ -32,7 +32,20 @@ Koşullar ve komutlar: [docs/benchmarks](docs/benchmarks/README.md).
 
 ## Kurulum
 
-Henüz yayımlanmış sürüm yok. Rust 1.98 veya üstüyle derleyin:
+1. Sisteminize uygun paketi [son sürümden](https://github.com/hibnaa/diskara/releases/latest) indirin.
+2. İstediğiniz klasöre çıkarıp `diskara.exe` dosyasını çalıştırın.
+
+Kurulum ve yönetici izni gerekmez. Dosyalar imzalı olmadığından Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. İndirdiğiniz paketi sürüm sayfasındaki `SHA256SUMS` ile karşılaştırabilirsiniz:
+
+```powershell
+Get-FileHash diskara-0.1.0-windows-x64.zip
+```
+
+Kaldırmak için klasörü ve `%LOCALAPPDATA%\Diskara` klasörünü silin.
+
+### Kaynaktan derleme
+
+Rust 1.98 veya üstüyle:
 
 ```sh
 git clone https://github.com/hibnaa/diskara
@@ -42,7 +55,7 @@ cd diskara
 cargo build --release -p diskara
 ```
 
-Program `target/release/diskara` dosyasıdır. Kurulum ve yönetici izni gerektirmez.
+Program `target/release/diskara` dosyasıdır.
 
 ## Kısayollar
 
@@ -61,4 +74,4 @@ Program `target/release/diskara` dosyasıdır. Kurulum ve yönetici izni gerekti
 
 Telemetri ve ağ kodu yoktur. İndekslenen disklerdeki dosya adları kullanıcı profilinizde saklanır ve ayarlardan silinebilir. Ayrıntılar: [SECURITY.md](SECURITY.md).
 
-[Katkı](CONTRIBUTING.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · Lisans: [Apache-2.0](LICENSE)
+[Katkı](CONTRIBUTING.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · Lisans: [Apache-2.0](LICENSE) · [Kütüphane lisansları](THIRD-PARTY-LICENSES.txt)
